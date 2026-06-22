@@ -1,0 +1,63 @@
+# HIS5 旧架构 Git 规范
+
+工作区为**独立项目独立版本**（每个项目独立 Git 仓库）。
+
+## 分支策略
+
+- **master**：所有功能开发在此分支；改前 `git checkout master && git pull origin master`
+- **release-***：项目发布分支；**禁止**在 release 上直接改功能，仅 merge master
+- 仅解决冲突时可在项目分支操作，完成后 **切回 master**
+
+## 交付期顺序（审查确认后）
+
+### 1. commit + push master
+
+```bash
+git add <files>
+git commit -m "[禅道号/需求号]【项目名称】需求标题"
+git push origin master
+```
+
+**Commit 正文约束（硬约束）：**
+
+- **禁止**在 commit message 中出现 `Co-authored-by: Cursor` 或 `cursoragent@cursor.com` 等 Agent/IDE 署名行
+- 仅保留一行标题：`[禅道号/需求号]【项目名称】需求标题`，**不要**追加 Co-authored-by、Made-with-Cursor 等 trailer
+- 若环境自动注入 Co-authored-by，提交前用 `git log -1 --format=full` 核对；含上述字样则 `--amend` 去掉后再 push
+
+### 2. 系统参数单独提交（硬约束）
+
+**参数文件不得与功能代码同一 commit。**
+
+### 3. 合并到项目分支（可选，按用户要求）
+
+```bash
+git checkout <项目分支>
+git pull origin <项目分支>
+git merge master
+git push origin <项目分支>
+git checkout master
+```
+
+### 4. Tag（在项目分支：当前分支最大 tag + 1）
+
+```bash
+git checkout <项目分支>
+git pull origin <项目分支>
+git tag <新版本号>
+git push origin <新版本号>
+git checkout master
+```
+
+## Agent 两阶段
+
+| 阶段 | 允许 | 禁止 |
+|------|------|------|
+| 实现期 | 改代码；master pull | commit / push / merge / tag |
+| 交付期（人审确认后） | commit + push | 未经确认不得 git |
+
+### 触发语
+
+- 「审查通过，提交并 push」→ commit + push master
+- 「只生成 commit message」→ 仅起草，不执行 git
+
+多项目顺序：**先后端，再前端**。
